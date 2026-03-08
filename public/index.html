@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Startup Loans | Startup Capital</title>
+    <style>
+        :root {
+            --blue: #003366;
+            --yellow: #FFD700;
+            --light-yellow: #FFF9E1;
+            --white: #ffffff;
+            --gold: #B8860B;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background-color: var(--light-yellow);
+            color: var(--blue);
+            text-align: center;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: 30px auto;
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            border-top: 10px solid var(--yellow);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h1 { color: var(--blue); margin-bottom: 5px; }
+        .gold-text { color: var(--gold); font-weight: bold; }
+        
+        .hero-msg { font-size: 1.1rem; margin-bottom: 20px; line-height: 1.4; }
+        
+        .features {
+            background: var(--blue);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .features p { margin: 8px 0; font-weight: 500; }
+
+        button {
+            background-color: var(--yellow);
+            color: var(--blue);
+            border: none;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .hidden { display: none; }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .success-msg { color: green; font-weight: bold; font-size: 1.3rem; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="p1" class="container">
+        <h1>Startup Loans</h1>
+        <p class="hero-msg">Get a boost for your startup capital with our loans at an affordable <span class="gold-text">2% monthly interest rate</span>.</p>
+        
+        <div class="features">
+            <p>✅ No CRB check</p>
+            <p>✅ No guarantors needed</p>
+            <p>✅ Disbursed to M-Pesa</p>
+        </div>
+
+        <button onclick="showPage('p2')">Apply for a Startup Loan</button>
+    </div>
+
+    <div id="p2" class="container hidden">
+        <h2>Loan Application</h2>
+        <input type="text" id="fn" placeholder="First Name">
+        <input type="text" id="ln" placeholder="Last Name">
+        <input type="number" id="ph" placeholder="Phone Number (254...)">
+        <input type="number" id="id" placeholder="ID Number">
+        <input type="email" id="em" placeholder="Email Address">
+        <input type="number" id="am" placeholder="Amount (Ksh 5,000 - 150,000)">
+        
+        <button onclick="submitApp()">Submit Application</button>
+    </div>
+
+    <div id="p3" class="container hidden">
+        <div class="success-msg">Loan successfully submitted!</div>
+        <p>Submit processing fee of <b>Ksh 200</b> and wait for an email from our office for disbursement details.</p>
+        
+        <p style="font-size: 0.8rem; color: #666;">Funds credited to: I&M Acc 05508726426150</p>
+        
+        <button id="pay-btn" onclick="triggerMpesa()">Get Loan</button>
+        <div id="final-status" class="hidden" style="margin-top:20px; color: green; font-weight: bold; font-size: 1.8rem;">SUCCESSFUL</div>
+    </div>
+
+    <script>
+        function showPage(id) {
+            document.querySelectorAll('.container').forEach(c => c.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        async function submitApp() {
+            const data = {
+                firstName: document.getElementById('fn').value,
+                lastName: document.getElementById('ln').value,
+                phone: document.getElementById('ph').value,
+                id: document.getElementById('id').value,
+                email: document.getElementById('em').value,
+                amount: document.getElementById('am').value
+            };
+
+            if (data.amount < 5000 || data.amount > 150000) {
+                alert("Amount must be between 5,000 and 150,000");
+                return;
+            }
+
+            await fetch('/apply', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            showPage('p3');
+        }
+
+        function triggerMpesa() {
+            const btn = document.getElementById('pay-btn');
+            btn.innerText = "Processing PIN Prompt...";
+            
+            setTimeout(() => {
+                alert("Check your phone for the M-Pesa PIN prompt!");
+                setTimeout(() => {
+                    document.getElementById('final-status').classList.remove('hidden');
+                    btn.classList.add('hidden');
+                }, 3000);
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
